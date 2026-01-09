@@ -1,0 +1,108 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id String @id @default(uuid())
+
+  username String @unique
+  password String
+
+  // last_login_at DateTime?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model KartuKeluarga {
+  id String @id @default(uuid())
+
+  nomor_kk String @unique
+  alamat String
+  rt String @default("06")
+  rw String @default("07")
+  desa_kelurahan String @default("Padurenan")
+  kecamatan String @default("Mustika jaya")
+  kabupaten_kota String @default("Bekasi")
+  kode_pos String @default("17156")
+  provinsi String @default("Jawa Barat")
+
+  status_rumah String
+
+  warga Warga[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model Warga {
+  id String @id @default(uuid())
+
+  nik String @unique
+  nama_lengkap String
+
+  jenis_kelamin JenisKelamin
+  hubungan_dalam_keluarga HubunganKeluarga
+
+  tempat_lahir String
+  tanggal_lahir DateTime
+
+  agama String
+  pendidikan String
+  pekerjaan String
+
+  status_perkawinan StatusPerkawinan
+
+  kewarganegaraan String @default("WNI")
+  nomor_paspor String?
+  nomor_kitas_kitap String
+
+  nama_ayah String
+  nama_ibu String
+
+  status_warga StatusWarga @default(AKTIF)
+
+  kartu_keluarga_id String
+  kartu_keluarga KartuKeluarga @relation(fields: [kartu_keluarga_id], references: [id])
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+
+enum JenisKelamin {
+  LAKI_LAKI
+  PEREMPUAN
+}
+
+enum StatusPerkawinan {
+  BELUM_KAWIN
+  KAWIN
+  CERAI_HIDUP
+  CERAI_MATI
+}
+
+enum HubunganKeluarga {
+  KEPALA_KELUARGA
+  ISTRI
+  ANAK
+  LAINNYA
+}
+
+enum StatusWarga {
+  AKTIF
+  PINDAH
+  MENINGGAL
+}
+
